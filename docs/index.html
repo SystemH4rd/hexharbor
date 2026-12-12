@@ -1,76 +1,1268 @@
-<!doctype html>
-<html lang="ru">
+<!DOCTYPE html>
+<html lang="uk">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d12">
-  <meta name="description" content="HexHarbor — демонстрационная панель открытых данных: телефон, email и фото. Все примеры синтетические.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <title>HexHarbor — OSINT Workspace</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
-  <link rel="stylesheet" href="./assets/styles.css">
-  <script type="module" src="./assets/app.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ФОП Костиленко — Митний брокер</title>
+<style>
+  :root{
+    --bg: #0a0e17;
+    --surface: #121826;
+    --surface-2: #1a2233;
+    --border: #24304a;
+    --text: #e6ecf5;
+    --muted: #8a97b0;
+    --accent: #3b82f6;
+    --accent-2: #06b6d4;
+    --gold: #f5b547;
+    --green: #22c55e;
+    --red: #ef4444;
+    --radius: 16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden;
+  }
+  body::before{
+    content:''; position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(59,130,246,.15), transparent 40%),
+      radial-gradient(circle at 85% 60%, rgba(6,182,212,.12), transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(245,181,71,.08), transparent 40%);
+    z-index: -1; pointer-events: none;
+  }
+
+  /* ===== HEADER / BURGER ===== */
+  header{
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(14px);
+    background: rgba(10,14,23,.75);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav{
+    max-width: 1200px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand{display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .3px;}
+  .brand-mark{
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-size: 1.15rem;
+    box-shadow: 0 0 22px rgba(59,130,246,.5);
+  }
+  .brand-txt{display:flex;flex-direction:column;line-height:1.2}
+  .brand-txt .name{font-size:.95rem}
+  .brand-txt .sub{font-size:.7rem;color:var(--muted);font-weight:500;letter-spacing:.6px}
+
+  /* Desktop nav */
+  .nav-links{display: flex; gap: 24px; list-style: none;}
+  .nav-links a{color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s;}
+  .nav-links a:hover{color: var(--text)}
+  .nav-cta{
+    padding: 9px 18px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; text-decoration: none; font-weight: 600; font-size: .9rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .nav-cta:hover{transform: translateY(-2px); box-shadow: 0 8px 24px rgba(59,130,246,.4)}
+
+  /* Burger button */
+  .burger{
+    display: none;
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0;
+    transition: border-color .2s;
+  }
+  .burger:hover{border-color: var(--accent)}
+  .burger span{
+    display: block;
+    width: 20px; height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: transform .3s, opacity .3s;
+  }
+  .burger.active span:nth-child(1){transform: translateY(7px) rotate(45deg)}
+  .burger.active span:nth-child(2){opacity: 0}
+  .burger.active span:nth-child(3){transform: translateY(-7px) rotate(-45deg)}
+
+  /* Mobile menu overlay */
+  .mobile-menu{
+    display: none;
+    position: fixed;
+    top: 73px; left: 0; right: 0; bottom: 0;
+    background: rgba(10,14,23,.98);
+    backdrop-filter: blur(20px);
+    z-index: 99;
+    padding: 24px;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity .25s, transform .25s;
+  }
+  .mobile-menu.open{display: flex; opacity: 1; transform: translateY(0)}
+  .mobile-menu a{
+    display: block;
+    padding: 16px 20px;
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 1.05rem;
+    font-weight: 500;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color .2s, background .2s;
+  }
+  .mobile-menu a:hover{border-color: var(--accent); background: var(--surface-2)}
+  .mobile-menu .mobile-cta{
+    margin-top: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  /* ===== HERO ===== */
+  .hero{max-width: 1200px; margin: 0 auto; padding: 80px 24px 50px; text-align: center;}
+  .badge{
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 16px; border-radius: 999px;
+    background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.3);
+    color: #7fb2ff; font-size: .82rem; font-weight: 600; margin-bottom: 24px;
+    animation: fadeUp .6s ease both;
+  }
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:#3b82f6;box-shadow:0 0 10px #3b82f6;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  h1{
+    font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800;
+    line-height: 1.15; letter-spacing: -.02em; margin-bottom: 20px;
+    animation: fadeUp .6s .1s ease both;
+  }
+  h1 .grad{
+    background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--gold));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p{
+    max-width: 640px; margin: 0 auto 36px;
+    color: var(--muted); font-size: 1.08rem;
+    animation: fadeUp .6s .2s ease both;
+  }
+  .hero-actions{display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; animation: fadeUp .6s .3s ease both;}
+  .btn{
+    padding: 13px 26px; border-radius: 12px; font-weight: 600; font-size: .95rem;
+    text-decoration: none; transition: all .25s;
+    display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary{
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; box-shadow: 0 8px 24px rgba(59,130,246,.35);
+  }
+  .btn-primary:hover{transform: translateY(-3px); box-shadow: 0 12px 32px rgba(59,130,246,.5)}
+  .btn-ghost{background: var(--surface); border: 1px solid var(--border); color: var(--text);}
+  .btn-ghost:hover{border-color: var(--accent); background: var(--surface-2)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+  section{max-width: 1200px; margin: 0 auto; padding: 60px 24px;}
+  .section-head{text-align: center; margin-bottom: 48px;}
+  .section-head .kicker{
+    color: var(--accent-2); font-weight: 700; font-size: .82rem;
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px;
+  }
+  .section-head h2{font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 800; letter-spacing: -.01em;}
+  .section-head p{color: var(--muted); margin-top: 10px; max-width: 600px; margin-inline: auto}
+
+  .grid{display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px;}
+  .card{
+    position: relative;
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 30px 28px; text-decoration: none; color: inherit;
+    transition: transform .3s, border-color .3s, box-shadow .3s;
+    overflow: hidden;
+  }
+  .card::before{
+    content:''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity .3s;
+  }
+  .card:hover{transform: translateY(-6px); border-color: rgba(59,130,246,.5); box-shadow: 0 20px 50px rgba(0,0,0,.4);}
+  .card:hover::before{opacity:1}
+  .card-icon{
+    width: 52px; height: 52px; border-radius: 14px;
+    display: grid; place-items: center; font-size: 1.5rem; margin-bottom: 20px;
+    background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.25);
+  }
+  .card:nth-child(2) .card-icon{background:rgba(6,182,212,.12);border-color:rgba(6,182,212,.25)}
+  .card:nth-child(3) .card-icon{background:rgba(245,181,71,.12);border-color:rgba(245,181,71,.25)}
+  .card:nth-child(4) .card-icon{background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.25)}
+  .card h3{font-size: 1.15rem; font-weight: 700; margin-bottom: 10px;}
+  .card p{color: var(--muted); font-size: .92rem; margin-bottom: 18px;}
+  .card .url{
+    font-family: 'Courier New', monospace; font-size: .82rem; color: var(--accent-2);
+    display: inline-flex; align-items: center; gap: 6px; word-break: break-all;
+  }
+  .card .arrow{
+    position: absolute; top: 28px; right: 26px;
+    color: var(--muted); font-size: 1.2rem;
+    transition: transform .3s, color .3s;
+  }
+  .card:hover .arrow{transform: translate(3px,-3px); color: var(--accent)}
+
+  /* ===== CALCULATOR ===== */
+  #calculator{scroll-margin-top: 80px;}
+  .calc-wrap{
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px;
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border); border-radius: 22px; padding: 32px;
+  }
+  .calc-form{display: flex; flex-direction: column; gap: 16px;}
+  .field-group{display: flex; flex-direction: column; gap: 6px;}
+  .field-group label{
+    font-size: .82rem; font-weight: 600; color: var(--muted); letter-spacing: .3px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .field-group label .hint{font-size: .72rem; color: rgba(138,151,176,.7); font-weight: 400; margin-left: auto;}
+  .field-row{display: grid; grid-template-columns: 1fr auto; gap: 8px;}
+  .input, .select{
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 14px; color: var(--text); font-size: .95rem;
+    font-family: inherit; transition: border-color .2s, box-shadow .2s; width: 100%;
+  }
+  .input:focus, .select:focus{outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,.15);}
+  .input:disabled{opacity:.5; cursor: not-allowed}
+  .select{
+    cursor: pointer; appearance: none; -webkit-appearance:none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a97b0' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
+  }
+  .currency-sel{min-width: 90px;}
+
+  /* Auto-rate indicator */
+  .rate-status{
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: .75rem; color: var(--muted); margin-top: 2px;
+    transition: color .3s;
+  }
+  .rate-status.loading{color: var(--gold)}
+  .rate-status.success{color: var(--green)}
+  .rate-status.error{color: var(--red)}
+  .rate-status .spin{
+    display: inline-block; width: 12px; height: 12px;
+    border: 2px solid rgba(245,181,71,.3);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform: rotate(360deg)}}
+
+  .calc-actions{display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;}
+  .btn-sm{
+    padding: 10px 18px; border-radius: 10px; font-size: .88rem; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    transition: all .2s; font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-sm:hover{border-color: var(--accent); background: var(--surface-2)}
+  .btn-sm.reset:hover{border-color: var(--red); color: #fca5a5}
+
+  /* CTA under calculator */
+  .calc-cta{
+    margin-top: 20px;
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(59,130,246,.15), rgba(6,182,212,.08));
+    border: 1px solid rgba(59,130,246,.3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .calc-cta .cta-txt{
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .calc-cta .cta-txt strong{font-size: 1rem;}
+  .calc-cta .cta-txt span{font-size: .85rem; color: var(--muted);}
+  .calc-cta .btn{
+    padding: 12px 22px; font-size: .9rem; white-space: nowrap;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; border: none; border-radius: 12px; font-weight: 600;
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .calc-cta .btn:hover{transform: translateY(-2px); box-shadow: 0 10px 28px rgba(59,130,246,.5)}
+
+  .calc-result{
+    position: sticky; top: 90px; align-self: start;
+    background: linear-gradient(180deg, rgba(59,130,246,.08), rgba(6,182,212,.04));
+    border: 1px solid rgba(59,130,246,.25); border-radius: 16px; padding: 26px 24px;
+  }
+  .result-title{font-size: 1rem; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;}
+  .result-row{
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 10px 0; border-bottom: 1px dashed rgba(36,48,74,.9); font-size: .92rem;
+  }
+  .result-row:last-of-type{border-bottom: none;}
+  .result-row .lbl{color: var(--muted); flex-shrink: 0;}
+  .result-row .val{font-weight: 600; font-variant-numeric: tabular-nums; text-align: right;}
+  .result-row .val.gold{color: var(--gold)}
+  .result-row .val.green{color: var(--green)}
+  .result-total{
+    margin-top: 16px; padding-top: 18px;
+    border-top: 2px solid rgba(59,130,246,.3);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  }
+  .result-total .lbl{font-weight: 700; font-size: .95rem;}
+  .result-total .val{
+    font-weight: 800; font-size: 1.35rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-note{margin-top: 14px; font-size: .74rem; color: rgba(138,151,176,.8); line-height: 1.5;}
+  .broker-tag{
+    display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; color: var(--gold);
+    padding: 4px 10px; border-radius: 6px; background: rgba(245,181,71,.1);
+    border: 1px solid rgba(245,181,71,.25); margin-top: 4px;
+  }
+
+  /* ===== LIVE BORDER ===== */
+  .live-grid{display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-bottom: 24px;}
+  .live-card{
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 26px;
+    transition: border-color .3s;
+  }
+  .live-card:hover{border-color: rgba(59,130,246,.4)}
+  .live-card-head{
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .live-card-head h3{font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 10px;}
+  .status-dot{width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;}
+  .status-dot.green{background: var(--green); box-shadow: 0 0 10px rgba(34,197,94,.6)}
+  .status-dot.red{background: var(--red); box-shadow: 0 0 10px rgba(239,68,68,.6)}
+  .status-dot.yellow{background: var(--gold); box-shadow: 0 0 10px rgba(245,181,71,.6)}
+  .status-tag{
+    font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .status-tag.open{background: rgba(34,197,94,.15); color: #4ade80; border: 1px solid rgba(34,197,94,.3)}
+  .status-tag.busy{background: rgba(245,181,71,.15); color: #fbbf24; border: 1px solid rgba(245,181,71,.3)}
+  .status-tag.closed{background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.3)}
+  .queue-row{
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 0; font-size: .9rem; border-bottom: 1px dashed rgba(36,48,74,.6);
+  }
+  .queue-row:last-child{border-bottom: none; padding-bottom: 0}
+  .queue-row .label{color: var(--muted)}
+  .queue-row .value{font-weight: 600; font-family: 'Courier New', monospace; text-align: right}
+  .queue-row .value.heavy{color: var(--red)}
+  .queue-row .value.medium{color: var(--gold)}
+  .queue-row .value.light{color: var(--green)}
+  .live-note{
+    background: rgba(59,130,246,.06); border: 1px solid rgba(59,130,246,.2);
+    border-radius: 12px; padding: 18px 22px; font-size: .88rem; color: var(--muted);
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .live-note .icon{font-size: 1.1rem; flex-shrink: 0}
+  .quick-links{display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; justify-content: center;}
+  .quick-links a{
+    padding: 9px 18px; border-radius: 999px; background: var(--surface);
+    border: 1px solid var(--border); color: var(--text); text-decoration: none;
+    font-size: .85rem; font-weight: 500; transition: all .2s;
+  }
+  .quick-links a:hover{border-color: var(--accent); background: var(--surface-2)}
+
+  /* ===== NEWS ===== */
+  #news{scroll-margin-top: 80px;}
+  .news-grid{display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px;}
+  .news-card{
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 26px;
+    display: flex; flex-direction: column;
+    transition: transform .3s, border-color .3s;
+    position: relative; overflow: hidden;
+  }
+  .news-card:hover{transform: translateY(-4px); border-color: rgba(59,130,246,.4)}
+  .news-meta{display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: .78rem; color: var(--muted);}
+  .news-tag{padding: 3px 10px; border-radius: 6px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;}
+  .news-tag.important{background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.3)}
+  .news-tag.update{background: rgba(59,130,246,.15); color: #7fb2ff; border: 1px solid rgba(59,130,246,.3)}
+  .news-tag.info{background: rgba(34,197,94,.15); color: #4ade80; border: 1px solid rgba(34,197,94,.3)}
+  .news-tag.calc{background: rgba(245,181,71,.15); color: #fbbf24; border: 1px solid rgba(245,181,71,.3)}
+  .news-card h3{font-size: 1.08rem; font-weight: 700; margin-bottom: 10px; line-height: 1.35;}
+  .news-card p{color: var(--muted); font-size: .9rem; flex: 1; margin-bottom: 16px;}
+  .news-card .read-more{color: var(--accent-2); font-size: .85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: gap .2s;}
+  .news-card .read-more:hover{gap: 8px}
+  .news-date{font-size: .78rem; color: var(--muted)}
+
+  /* ===== CONTACT ===== */
+  #contact{scroll-margin-top: 80px;}
+  .contact-wrap{display: grid; grid-template-columns: 1fr 1.3fr; gap: 26px;}
+  .contact-info{
+    background: linear-gradient(180deg, rgba(59,130,246,.1), rgba(6,182,212,.04));
+    border: 1px solid rgba(59,130,246,.25); border-radius: 22px; padding: 32px 28px;
+    display: flex; flex-direction: column; gap: 22px;
+  }
+  .contact-info h3{font-size: 1.3rem; font-weight: 700; margin-bottom: 4px;}
+  .contact-info > p{color: var(--muted); font-size: .92rem; margin-bottom: 8px;}
+  .contact-item{
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px; background: rgba(10,14,23,.5);
+    border-radius: 12px; border: 1px solid var(--border);
+  }
+  .contact-item .ic{
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.3);
+    display: grid; place-items: center; font-size: 1.15rem; flex-shrink: 0;
+  }
+  .contact-item .txt{display: flex; flex-direction: column; gap: 2px; min-width: 0;}
+  .contact-item .txt .lbl{font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; font-weight: 600;}
+  .contact-item .txt .val{font-size: .95rem; font-weight: 500; word-break: break-word;}
+  .contact-item .txt a{color: var(--text); text-decoration: none; transition: color .2s;}
+  .contact-item .txt a:hover{color: var(--accent-2)}
+
+  .contact-form{
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border); border-radius: 22px; padding: 32px 30px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .contact-form h3{font-size: 1.2rem; font-weight: 700; margin-bottom: 4px;}
+  .contact-form .sub{color: var(--muted); font-size: .88rem; margin-bottom: 8px;}
+  .form-row{display: grid; grid-template-columns: 1fr 1fr; gap: 14px;}
+  .textarea{min-height: 110px; resize: vertical; font-family: inherit; line-height: 1.5;}
+  .checkbox-row{display: flex; align-items: flex-start; gap: 10px; font-size: .82rem; color: var(--muted); margin-top: 4px;}
+  .checkbox-row input{margin-top: 3px; accent-color: var(--accent); flex-shrink: 0; cursor: pointer;}
+  .checkbox-row a{color: var(--accent-2); text-decoration: none}
+  .checkbox-row a:hover{text-decoration: underline}
+  .form-submit{
+    padding: 13px 26px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; font-weight: 600; font-size: .95rem; border: none;
+    cursor: pointer; transition: all .25s; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 6px;
+  }
+  .form-submit:hover{transform: translateY(-2px); box-shadow: 0 12px 32px rgba(59,130,246,.5)}
+  .form-submit:disabled{opacity: .6; cursor: not-allowed; transform: none}
+  .error-msg{color: #fca5a5; font-size: .78rem; margin-top: 4px; display: none;}
+  .input.invalid{border-color: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,.15);}
+  .input.invalid + .error-msg{display: block;}
+
+  /* ===== TOAST ===== */
+  .toast{
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--surface); border: 1px solid var(--green); color: var(--text);
+    padding: 12px 22px; border-radius: 12px; font-size: .9rem; font-weight: 500;
+    opacity: 0; pointer-events: none; transition: all .3s; z-index: 200;
+    box-shadow: 0 12px 32px rgba(0,0,0,.5); max-width: 90vw;
+  }
+  .toast.show{opacity: 1; transform: translateX(-50%) translateY(0);}
+  .toast.error{border-color: var(--red)}
+
+  /* ===== FOOTER ===== */
+  footer{
+    border-top: 1px solid var(--border); margin-top: 40px; padding: 40px 24px;
+    text-align: center; color: var(--muted); font-size: .88rem;
+  }
+  footer a{color: var(--accent-2); text-decoration: none}
+  footer a:hover{text-decoration: underline}
+  footer strong{color: var(--text)}
+  .disclaimer{margin-top: 14px; font-size: .8rem; opacity: .7; max-width: 640px; margin-inline: auto;}
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px){
+    .calc-wrap, .contact-wrap{grid-template-columns: 1fr; padding: 24px 20px;}
+    .calc-result{position: static;}
+  }
+  @media (max-width: 720px){
+    .nav-links{display: none}
+    .nav-cta{display: none}
+    .burger{display: flex}
+    .hero{padding: 60px 20px 40px}
+    .form-row{grid-template-columns: 1fr}
+    .calc-cta{flex-direction: column; align-items: stretch; text-align: center;}
+    .calc-cta .btn{justify-content: center;}
+  }
+</style>
 </head>
 <body>
-<a class="skip-link" href="#workspace">Перейти к анализу</a>
-<div class="shell">
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#phone" aria-label="HexHarbor — обзор"><img src="./assets/mark.svg" alt="" width="38" height="38"><span>Hex<span class="brand-light">Harbor</span><small>OPEN SOURCE INTELLIGENCE</small></span></a>
-    <div class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-    <nav aria-label="Основная навигация">
-      <a href="#phone" class="nav-item selected" data-nav="workspace"><span aria-hidden="true">▦</span> Обзор <span class="nav-shortcut">01</span></a>
-      <a href="#sources" class="nav-item"><span aria-hidden="true">◈</span> Источники <span class="nav-shortcut">02</span></a>
-      <a href="#about" class="nav-item"><span aria-hidden="true">⌘</span> О проекте <span class="nav-shortcut">03</span></a>
-    </nav>
-    <div class="sidebar-note"><span class="tiny-dot"></span> ДЕМОНСТРАЦИОННАЯ СРЕДА<p>Изучайте связи на открытых примерах.</p><div class="mini-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="sidebar-bottom"><span class="lock-icon" aria-hidden="true">◇</span><div>Данные остаются у вас<small>Без регистрации и сохранения ввода</small></div></div>
-  </aside>
-  <div class="main-shell">
-    <header class="topbar"><button class="menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Открыть меню">☰</button><div class="breadcrumb">WORKSPACE <span>/</span> <strong>Обзор</strong></div><div class="topbar-status"><span class="tiny-dot"></span> Локальный деморежим <span class="version">V1.0</span></div></header>
-    <main id="workspace" tabindex="-1">
-      <section class="page-heading"><div><div class="eyebrow"><span></span> ИССЛЕДУЙТЕ. СОПОСТАВЛЯЙТЕ. ПОНИМАЙТЕ.</div><h1>Данные обретают <em>связи.</em></h1><p>Единое пространство для анализа телефона, email и изображения.</p></div><div class="heading-code" aria-hidden="true">HH<span>INTELLIGENCE<br>WORKSPACE_</span></div></section>
-      <div class="demo-banner"><span class="banner-icon" aria-hidden="true">◈</span><div><strong>Демонстрационный режим · v1</strong><span>Все совпадения вымышлены. Новая версия выполняет реальные технические проверки.</span></div><a href="./v2/">Открыть v2 Live <span aria-hidden="true">↗</span></a></div>
-      <div class="workspace-grid">
-        <section class="panel search-panel" aria-labelledby="search-title">
-          <div class="panel-heading"><div><span class="section-index">01</span><h2 id="search-title">Новый анализ</h2></div><span class="panel-label">ВХОДНЫЕ ДАННЫЕ</span></div>
-          <div class="tabs" role="tablist" aria-label="Тип анализа">
-            <button role="tab" id="tab-phone" aria-controls="form-phone" aria-selected="true" data-mode="phone"><span aria-hidden="true">⌕</span> Телефон</button>
-            <button role="tab" id="tab-email" aria-controls="form-email" aria-selected="false" tabindex="-1" data-mode="email"><span aria-hidden="true">@</span> Email</button>
-            <button role="tab" id="tab-photo" aria-controls="form-photo" aria-selected="false" tabindex="-1" data-mode="photo"><span aria-hidden="true">▧</span> Фото</button>
-          </div>
-          <form id="analysis-form" novalidate>
-            <div role="tabpanel" id="form-phone" aria-labelledby="tab-phone">
-              <label for="phone-input">Номер телефона</label><div class="input-wrap"><span aria-hidden="true">⌕</span><input id="phone-input" type="tel" autocomplete="off" inputmode="tel" placeholder="+1 202 555 0142" aria-describedby="phone-hint input-error" maxlength="32"></div><p class="field-hint" id="phone-hint">Международный формат с кодом страны.</p>
-            </div>
-            <div role="tabpanel" id="form-email" aria-labelledby="tab-email" hidden>
-              <label for="email-input">Адрес электронной почты</label><div class="input-wrap"><span aria-hidden="true">@</span><input id="email-input" type="email" autocomplete="off" placeholder="example@example.org" aria-describedby="email-hint input-error" maxlength="254"></div><p class="field-hint" id="email-hint">В примере используется зарезервированный домен example.org.</p>
-            </div>
-            <div role="tabpanel" id="form-photo" aria-labelledby="tab-photo" hidden>
-              <label for="photo-input">Изображение</label><div class="upload-zone" id="upload-zone"><span aria-hidden="true">▧</span><strong>Выберите изображение</strong><small>JPEG, PNG или WebP · до 5 МБ</small><input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-hint input-error"></div><div class="photo-preview" id="photo-preview" hidden><img id="preview-image" alt="Предпросмотр выбранного изображения"><div><strong id="photo-name"></strong><small>Файл остаётся в этом браузере</small><button id="remove-photo" class="text-button" type="button">Убрать фото</button></div></div><p class="field-hint" id="photo-hint">Демо показывает структуру результата; распознавание лиц не выполняется.</p>
-            </div>
-            <p id="input-error" class="field-error" role="alert" hidden></p>
-            <div class="form-actions"><button class="primary-button" type="submit" id="analyze-button"><span aria-hidden="true">⌕</span> Запустить демоанализ <span aria-hidden="true">↗</span></button><button class="icon-button" type="button" id="clear-button" aria-label="Очистить запрос" title="Очистить запрос">↺</button></div>
-            <div class="example-line"><span>Нет данных под рукой?</span><button type="button" class="text-button" id="example-button">Показать пример ↗</button></div>
-            <div class="scenario-line"><label for="scenario">Сценарий демо</label><select id="scenario"><option value="success">Результаты найдены</option><option value="empty">Нет результатов</option><option value="error">Ошибка источника</option></select></div>
-          </form>
-        </section>
-        <section class="panel graph-panel" aria-labelledby="graph-title">
-          <div class="panel-heading"><div><span class="section-index">02</span><h2 id="graph-title">Карта связей</h2></div><span class="live-label"><span class="tiny-dot"></span> ДЕМО</span></div>
-          <div class="graph-stage"><svg id="relation-graph" viewBox="0 0 480 240" role="img" aria-label="Демонстрационная карта связей"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#1c3039"/></pattern></defs><rect width="480" height="240" fill="url(#dots)"/><g id="graph-edges"></g><g id="graph-nodes"></g></svg><div class="graph-empty" id="graph-empty"><span>◈</span>Связи появятся после анализа</div></div><div class="graph-footer"><span><i></i> Тестовый запрос</span><span><i></i> Пример источника</span><strong id="graph-count">0 связей</strong></div>
-        </section>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <nav class="nav">
+    <div class="brand">
+      <div class="brand-mark">🛃</div>
+      <div class="brand-txt">
+        <span class="name">ФОП Костиленко</span>
+        <span class="sub">МИТНИЙ БРОКЕР</span>
       </div>
-      <section class="metrics" aria-label="Итог анализа"><div><span class="metric-icon" aria-hidden="true">◈</span><div><span>Источников в ответе</span><strong id="metric-total">00</strong></div><small>ДЕМО</small></div><div><span class="metric-icon" aria-hidden="true">✓</span><div><span>Подтверждено в примере</span><strong id="metric-verified">00</strong></div><small>ДЕМО</small></div><div><span class="metric-icon amber" aria-hidden="true">◇</span><div><span>Требует проверки</span><strong id="metric-unverified">00</strong></div><small>ДЕМО</small></div></section>
-      <section class="panel results-panel" aria-labelledby="results-title" aria-busy="false">
-        <div class="panel-heading result-heading"><div><span class="section-index">03</span><h2 id="results-title">Результаты анализа</h2><span class="count-badge" id="result-count">0</span></div><button type="button" id="export-button" class="secondary-button" disabled>↓ Экспорт демо</button></div>
-        <div class="results-toolbar"><div class="filters" role="group" aria-label="Фильтр результатов"><button type="button" data-filter="all" aria-pressed="true">Все</button><button type="button" data-filter="verified" aria-pressed="false">Подтверждено</button><button type="button" data-filter="unverified" aria-pressed="false">Требует проверки</button></div><span id="result-context">Ожидание запроса</span></div>
-        <div id="results" class="results-body"><div class="empty-state"><span aria-hidden="true">⌕</span><h3>Каждое исследование начинается с запроса</h3><p>Выберите тип данных или откройте готовый пример.</p><button class="text-button" id="empty-example" type="button">Открыть демопример ↗</button></div></div>
-      </section>
-      <div class="status-line" role="status" aria-live="polite" id="status-line">Готово к работе. Используются только демонстрационные данные.</div>
-      <footer><span>HexHarbor <span class="footer-divider">/</span> OPEN SOURCE INTELLIGENCE</span><a href="#about">Приватность и деморежим ↗</a><span>Сначала источник. Затем вывод.</span></footer>
-    </main>
-  </div>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#resources">Ресурси</a></li>
+      <li><a href="#calculator">Калькулятор</a></li>
+      <li><a href="#live">Пункти</a></li>
+      <li><a href="#news">Новини</a></li>
+      <li><a href="#contact">Контакти</a></li>
+    </ul>
+    <a class="nav-cta" href="#contact">Зв'язатися</a>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#resources">Ресурси</a>
+  <a href="#calculator">Калькулятор</a>
+  <a href="#live">Пункти пропуску</a>
+  <a href="#news">Новини</a>
+  <a href="#contact">Контакти</a>
+  <a href="#contact" class="mobile-cta">Зв'язатися</a>
 </div>
-<dialog id="info-dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><span class="eyebrow">HEXHARBOR / WORKSPACE</span><button id="dialog-close" class="icon-button" aria-label="Закрыть окно" type="button">×</button></div><h2 id="dialog-title"></h2><div id="dialog-content"></div></dialog>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="badge"><span class="dot"></span> Офіційні джерела Держмитслужби України</div>
+  <h1>Все для роботи <span class="grad">митного брокера</span><br>в одному місці</h1>
+  <p>Професійний супровід ВЭД-операцій від ФОП Костиленко. Актуальні ресурси, калькулятор витрат, ситуація на пунктах пропуску та свіжі новини галузі.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="#calculator">Розрахувати витрати →</a>
+    <a class="btn btn-ghost" href="#contact">Отримати консультацію</a>
+  </div>
+</section>
+
+<!-- ===== RESOURCES ===== -->
+<section id="resources">
+  <div class="section-head">
+    <div class="kicker">Ключові сервіси</div>
+    <h2>Робочі інструменти</h2>
+    <p>Чотири основні точки входу для щоденної роботи з митними процедурами</p>
+  </div>
+  <div class="grid">
+    <a class="card" href="https://customs.gov.ua/" target="_blank" rel="noopener">
+      <span class="arrow">↗</span>
+      <div class="card-icon">🏛️</div>
+      <h3>Головний сайт</h3>
+      <p>Новини, роз'яснення, офіційні повідомлення та нормативна база Держмитслужби.</p>
+      <span class="url">customs.gov.ua</span>
+    </a>
+    <a class="card" href="https://cabinet.customs.gov.ua/" target="_blank" rel="noopener">
+      <span class="arrow">↗</span>
+      <div class="card-icon">💻</div>
+      <h3>Особистий кабінет</h3>
+      <p>Портал «Єдине вікно» для електронної взаємодії, подання документів та відстеження статусів.</p>
+      <span class="url">cabinet.customs.gov.ua</span>
+    </a>
+    <a class="card" href="https://customs.gov.ua/" target="_blank" rel="noopener">
+      <span class="arrow">↗</span>
+      <div class="card-icon">📋</div>
+      <h3>Реєстр митних брокерів</h3>
+      <p>Перелік авторизованих брокерів для перевірки контрагентів або пошуку партнерів.</p>
+      <span class="url">customs.gov.ua → Реєстри</span>
+    </a>
+    <a class="card" href="http://map.customs.gov.ua" target="_blank" rel="noopener">
+      <span class="arrow">↗</span>
+      <div class="card-icon">🗺️</div>
+      <h3>Мапа інфраструктури</h3>
+      <p>Орієнтування в пунктах пропуску та митних постах на всій території України.</p>
+      <span class="url">map.customs.gov.ua</span>
+    </a>
+  </div>
+</section>
+
+<!-- ===== CALCULATOR ===== -->
+<section id="calculator">
+  <div class="section-head">
+    <div class="kicker">Калькулятор</div>
+    <h2>Розрахунок митних витрат</h2>
+    <p>Орієнтовний розрахунок мита, акцизу, ПДВ та послуг брокера. Курс НБУ підтягується автоматично.</p>
+  </div>
+  <div class="calc-wrap">
+    <div class="calc-form">
+      <div class="field-group">
+        <label>Вартість товару <span class="hint">за інвойсом</span></label>
+        <div class="field-row">
+          <input id="goods" type="number" class="input" placeholder="0.00" min="0" step="0.01" value="10000">
+          <select id="currency" class="select currency-sel">
+            <option value="USD">USD $</option>
+            <option value="EUR">EUR €</option>
+            <option value="UAH">UAH ₴</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Курс НБУ <span class="hint">грн за 1 одиницю валюти</span></label>
+        <input id="rate" type="number" class="input" placeholder="41.50" min="0" step="0.01" value="41.50">
+        <span class="rate-status" id="rateStatus">
+          <span class="spin"></span> Завантаження курсу НБУ...
+        </span>
+      </div>
+      <div class="field-group">
+        <label>Вартість доставки до кордону <span class="hint">грн</span></label>
+        <input id="delivery" type="number" class="input" placeholder="0.00" min="0" step="0.01" value="0">
+      </div>
+      <div class="field-group">
+        <label>Ставка мита <span class="hint">%</span></label>
+        <input id="dutyRate" type="number" class="input" placeholder="0" min="0" step="0.1" value="5">
+      </div>
+      <div class="field-group">
+        <label>Акцизний податок <span class="hint">грн, якщо застосовується</span></label>
+        <input id="excise" type="number" class="input" placeholder="0.00" min="0" step="0.01" value="0">
+      </div>
+      <div class="field-group">
+        <label>Послуги брокера <span class="hint">грн, фіксована сума</span></label>
+        <input id="brokerFee" type="number" class="input" placeholder="0.00" min="0" step="0.01" value="3500">
+      </div>
+      <div class="calc-actions">
+        <button class="btn-sm" id="copyBtn">📋 Копіювати результат</button>
+        <button class="btn-sm reset" id="resetBtn">↺ Скинути</button>
+      </div>
+
+      <!-- CTA under calculator -->
+      <div class="calc-cta">
+        <div class="cta-txt">
+          <strong>Отримали розрахунок?</strong>
+          <span>Надішліть його брокеру для точної консультації</span>
+        </div>
+        <button class="btn" id="sendCalcBtn">📨 Надіслати розрахунок</button>
+      </div>
+    </div>
+
+    <div class="calc-result">
+      <div class="result-title">💰 Результат розрахунку</div>
+      <div class="result-row"><span class="lbl">Вартість товару (грн)</span><span class="val" id="rGoods">0.00</span></div>
+      <div class="result-row"><span class="lbl">Доставка до кордону</span><span class="val" id="rDelivery">0.00</span></div>
+      <div class="result-row"><span class="lbl">Митна вартість</span><span class="val" id="rCustoms">0.00</span></div>
+      <div class="result-row"><span class="lbl">Мито (<span id="rDutyPct">0</span>%)</span><span class="val gold" id="rDuty">0.00</span></div>
+      <div class="result-row"><span class="lbl">Акциз</span><span class="val gold" id="rExcise">0.00</span></div>
+      <div class="result-row"><span class="lbl">ПДВ (20%)</span><span class="val gold" id="rVat">0.00</span></div>
+      <div class="result-row"><span class="lbl">Послуги брокера</span><span class="val green" id="rBroker">0.00</span></div>
+      <div class="result-total">
+        <span class="lbl">Разом до сплати</span>
+        <span class="val" id="rTotal">0.00 ₴</span>
+      </div>
+      <div class="broker-tag">🛃 Розрахунок від ФОП Костиленко</div>
+      <div class="result-note">
+        ⚠️ Розрахунок орієнтовний. Фактичні ставки залежать від коду УКТЗЕД товару та чинного законодавства.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LIVE BORDER ===== -->
+<section id="live">
+  <div class="section-head">
+    <div class="kicker">Оперативна інформація</div>
+    <h2>Ситуація на пунктах пропуску</h2>
+    <p>Актуальні дані про черги та статус роботи ключових напрямків. Оновлюється щодня о 12:00.</p>
+  </div>
+  <div class="live-grid">
+    <div class="live-card">
+      <div class="live-card-head">
+        <h3><span class="status-dot yellow"></span> Польща</h3>
+        <span class="status-tag busy">Підвищене навантаження</span>
+      </div>
+      <div class="queue-row"><span class="label">Шегині — Медика</span><span class="value heavy">~1 013 / півріччя</span></div>
+      <div class="queue-row"><span class="label">Краківець — Корчова</span><span class="value medium">772 / півріччя</span></div>
+      <div class="queue-row"><span class="label">Рава-Руська — Гребенне</span><span class="value heavy">799 авто / ~93 год</span></div>
+      <div class="queue-row"><span class="label">Устилуг — Зосин</span><span class="value heavy">633 авто / ~94 год</span></div>
+      <div class="queue-row"><span class="label">Угринів — Долгобичув</span><span class="value medium">588 авто / ~96 год</span></div>
+    </div>
+    <div class="live-card">
+      <div class="live-card-head">
+        <h3><span class="status-dot red"></span> Румунія</h3>
+        <span class="status-tag closed">Критичні черги</span>
+      </div>
+      <div class="queue-row"><span class="label">Порубне — Сирет</span><span class="value heavy">170 авто / ~18 год</span></div>
+      <div class="queue-row"><span class="label">Орлівка — Ісакча</span><span class="value heavy">223 авто / ~47 год</span></div>
+      <div class="queue-row"><span class="label">Дякове — Халмеу</span><span class="value light">1 авто / ~0 год</span></div>
+    </div>
+    <div class="live-card">
+      <div class="live-card-head">
+        <h3><span class="status-dot red"></span> Словаччина</h3>
+        <span class="status-tag closed">Значні черги</span>
+      </div>
+      <div class="queue-row"><span class="label">Ужгород — Вишнє Нємецьке</span><span class="value heavy">589 авто / ~97 год</span></div>
+      <div class="queue-row"><span class="label">Малий Березний — Убля</span><span class="value light">1 авто / ~0 год</span></div>
+    </div>
+    <div class="live-card">
+      <div class="live-card-head">
+        <h3><span class="status-dot yellow"></span> Угорщина</h3>
+        <span class="status-tag busy">Помірне навантаження</span>
+      </div>
+      <div class="queue-row"><span class="label">Чоп (Тиса) — Захонь</span><span class="value medium">150 авто / ~16 год</span></div>
+    </div>
+    <div class="live-card">
+      <div class="live-card-head">
+        <h3><span class="status-dot green"></span> Молдова</h3>
+        <span class="status-tag open">Стабільно</span>
+      </div>
+      <div class="queue-row"><span class="label">Рені — Джурджулешти</span><span class="value light">0 авто / ~0 год</span></div>
+      <div class="queue-row"><span class="label">Табаки — Мирне</span><span class="value light">0 авто / ~0 год</span></div>
+      <div class="queue-row"><span class="label">Могилів-Подільський — Отачь</span><span class="value light">1 авто / ~2 год</span></div>
+      <div class="queue-row"><span class="label">Мамалига — Крива</span><span class="value medium">9 авто / ~18 год</span></div>
+    </div>
+    <div class="live-card">
+      <div class="live-card-head">
+        <h3><span class="status-dot green"></span> Нові сервіси</h3>
+        <span class="status-tag open">єЧерга</span>
+      </div>
+      <div class="queue-row"><span class="label">Рені — Джурджулешти (легкові)</span><span class="value light">Пілотний запуск</span></div>
+      <div class="queue-row"><span class="label">Швидкопсувні вантажі</span><span class="value light">Спрощене бронювання</span></div>
+      <div class="queue-row"><span class="label">Словаччина</span><span class="value light">Домовленість про єЧергу</span></div>
+    </div>
+  </div>
+  <div class="live-note">
+    <span class="icon">ℹ️</span>
+    <div>
+      <strong>Для брокера:</strong> найбільш завантажені — <strong>«Устилуг»</strong>, <strong>«Краківець»</strong> та <strong>«Шегині»</strong>. Плануйте маршрути через альтернативи: «Смільниця», «Нижанковичі», «Грушів», «Рава-Руська» або «Угринів».
+    </div>
+  </div>
+  <div class="quick-links">
+    <a href="https://bit.ly/3BIkNQJ" target="_blank" rel="noopener">🗺️ Карта черг</a>
+    <a href="https://echerha.gov.ua/" target="_blank" rel="noopener">📅 єЧерга</a>
+    <a href="https://t.me/UkraineCustoms" target="_blank" rel="noopener">📢 Telegram Держмитслужби</a>
+    <a href="https://dpsu.gov.ua/" target="_blank" rel="noopener">🛂 ДПСУ</a>
+  </div>
+</section>
+
+<!-- ===== NEWS ===== -->
+<section id="news">
+  <div class="section-head">
+    <div class="kicker">Новини галузі</div>
+    <h2>Актуальні новини</h2>
+    <p>Останні зміни в законодавстві, оновлення процедур та важливі повідомлення для бізнесу</p>
+  </div>
+  <div class="news-grid">
+    <article class="news-card">
+      <div class="news-meta"><span class="news-tag important">Важливо</span><span class="news-date">10 грудня 2026</span></div>
+      <h3>Нові правила декларування з 1 січня 2027 року</h3>
+      <p>Держмитслужба анонсувала зміни до порядку заповнення митних декларацій. Основні нововведення стосуються обов'язкового зазначення коду УКТЗЕД на рівні 10 знаків та розширеного пакета документів для окремих категорій товарів.</p>
+      <a class="read-more" href="https://customs.gov.ua/" target="_blank" rel="noopener">Детальніше →</a>
+    </article>
+    <article class="news-card">
+      <div class="news-meta"><span class="news-tag update">Оновлення</span><span class="news-date">8 грудня 2026</span></div>
+      <h3>Розширення функціоналу «Єдиного вікна»</h3>
+      <p>У особистому кабінеті декларанта з'явився новий розділ для подання попередніх декларацій та відстеження статусів у режимі реального часу. Також додано можливість автоматичного формування звітів.</p>
+      <a class="read-more" href="https://cabinet.customs.gov.ua/" target="_blank" rel="noopener">Детальніше →</a>
+    </article>
+    <article class="news-card">
+      <div class="news-meta"><span class="news-tag info">Інфо</span><span class="news-date">5 грудня 2026</span></div>
+      <h3>Роз'яснення щодо сплати акцизного податку</h3>
+      <p>Опубліковано офіційне роз'яснення Держмитслужби щодо порядку нарахування акцизу на окремі категорії підакцизних товарів, що ввозяться на митну територію України. Зверніть увагу на зміни в ставках для автотранспорту.</p>
+      <a class="read-more" href="https://customs.gov.ua/" target="_blank" rel="noopener">Детальніше →</a>
+    </article>
+    <article class="news-card">
+      <div class="news-meta"><span class="news-tag calc">Калькулятор</span><span class="news-date">3 грудня 2026</span></div>
+      <h3>Оновлено курс НБУ в калькуляторі</h3>
+      <p>Наш калькулятор митних витрат тепер автоматично підтягує актуальний курс НБУ. Розрахунок враховує останні зміни в ставках мита та ПДВ для більш точної оцінки вартості імпорту.</p>
+      <a class="read-more" href="#calculator">Перейти до калькулятора →</a>
+    </article>
+    <article class="news-card">
+      <div class="news-meta"><span class="news-tag important">Важливо</span><span class="news-date">1 грудня 2026</span></div>
+      <h3>Тимчасові зміни на пунктах пропуску з Польщею</h3>
+      <p>У зв'язку з ремонтними роботами на польській стороні можливі тимчасові затримки на пунктах «Шегині» та «Краківець». Рекомендуємо планувати маршрути заздалегідь та перевіряти статус на інтерактивній карті.</p>
+      <a class="read-more" href="#live">Дивитися ситуацію →</a>
+    </article>
+    <article class="news-card">
+      <div class="news-meta"><span class="news-tag update">Оновлення</span><span class="news-date">28 листопада 2026</span></div>
+      <h3>Нові можливості для авторизованих економічних операторів</h3>
+      <p>Розширено перелік спрощень для підприємств зі статусом АЕО. Тепер вони можуть користуватися спрощеними процедурами на більшій кількості пунктів пропуску. Деталі — у розділі «Бізнесу» на головному порталі.</p>
+      <a class="read-more" href="https://customs.gov.ua/" target="_blank" rel="noopener">Детальніше →</a>
+    </article>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact">
+  <div class="section-head">
+    <div class="kicker">Зворотний зв'язок</div>
+    <h2>Зв'яжіться з нами</h2>
+    <p>Маєте питання щодо митного оформлення, розрахунку витрат або співпраці? Напишіть нам — відповімо протягом 1 робочого дня.</p>
+  </div>
+
+  <div class="contact-wrap">
+    <div class="contact-info">
+      <h3>ФОП Костиленко</h3>
+      <p>Професійний митний брокер. Супровід ВЭД-операцій, консультації, розрахунок витрат, оформлення документів.</p>
+
+      <div class="contact-item">
+        <div class="ic">📞</div>
+        <div class="txt">
+          <span class="lbl">Телефон</span>
+          <span class="val"><a href="tel:+380000000000">+380 (00) 000-00-00</a></span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="ic">✉️</div>
+        <div class="txt">
+          <span class="lbl">Email</span>
+          <span class="val"><a href="mailto:info@kostylenko.example">info@kostylenko.example</a></span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="ic">💬</div>
+        <div class="txt">
+          <span class="lbl">Telegram</span>
+          <span class="val"><a href="https://t.me/" target="_blank" rel="noopener">@kostylenko_broker</a></span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="ic">📍</div>
+        <div class="txt">
+          <span class="lbl">Адреса</span>
+          <span class="val">Україна, м. Київ</span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="ic">🕐</div>
+        <div class="txt">
+          <span class="lbl">Графік роботи</span>
+          <span class="val">Пн–Пт: 9:00 – 18:00</span>
+        </div>
+      </div>
+    </div>
+
+    <form class="contact-form" id="contactForm" novalidate>
+      <h3>Напишіть нам</h3>
+      <p class="sub">Заповніть форму — і ми зв'яжемося з вами найближчим часом.</p>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label>Ваше ім'я *</label>
+          <input type="text" name="name" class="input" placeholder="Іван Петренко" required minlength="2">
+          <div class="error-msg">Вкажіть ім'я (мін. 2 символи)</div>
+        </div>
+        <div class="field-group">
+          <label>Компанія</label>
+          <input type="text" name="company" class="input" placeholder="ТОВ «Приклад»">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label>Email *</label>
+          <input type="email" name="email" class="input" placeholder="you@example.com" required>
+          <div class="error-msg">Вкажіть коректний email</div>
+        </div>
+        <div class="field-group">
+          <label>Телефон</label>
+          <input type="tel" name="phone" class="input" placeholder="+380..." pattern="[+0-9\s\-()]{10,20}">
+          <div class="error-msg">Перевірте формат телефону</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Тема звернення</label>
+        <select name="topic" class="select">
+          <option value="calc">Розрахунок митних витрат</option>
+          <option value="consult">Консультація щодо оформлення</option>
+          <option value="cooperation">Співпраця / партнерство</option>
+          <option value="support">Підтримка клієнта</option>
+          <option value="other">Інше</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>Повідомлення *</label>
+        <textarea name="message" class="input textarea" placeholder="Опишіть вашу ситуацію, товар, маршрут або питання..." required minlength="10"></textarea>
+        <div class="error-msg">Опишіть ваше питання (мін. 10 символів)</div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" name="consent" required>
+        <span>Я погоджуюся на обробку моїх персональних даних відповідно до <a href="#" onclick="return false">Політики конфіденційності</a> та на отримання відповіді на моє звернення.</span>
+      </label>
+      <div class="error-msg" id="consentError">Необхідна згода на обробку даних</div>
+
+      <button type="submit" class="form-submit" id="submitBtn">
+        <span>Надіслати повідомлення</span>
+        <span>→</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer id="footer">
+  <p><strong>ФОП Костиленко</strong> · Митний брокер · Професійний супровід ВЭД-операцій</p>
+  <p style="margin-top:8px">Зроблено для зручності клієнтів та партнерів. Усі посилання ведуть на офіційні ресурси Держмитслужби України.</p>
+  <p class="disclaimer">Цей сайт не є офіційним ресурсом Держмитслужби. Актуальність інформації перевіряйте на <a href="https://customs.gov.ua/" target="_blank" rel="noopener">customs.gov.ua</a>. Дані про черги станом на грудень 2026 року.</p>
+</footer>
+
+<div class="toast" id="toast">Повідомлення надіслано</div>
+
+<script>
+/* ============================================================
+   CONFIG — ЗАМІНІТЬ НА СВОЇ ЗНАЧЕННЯ
+   ============================================================ */
+const TELEGRAM_BOT_TOKEN = 'YOUR_BOT_TOKEN_HERE';   // токен від @BotFather
+const TELEGRAM_CHAT_ID   = 'YOUR_CHAT_ID_HERE';     // ваш chat_id (дізнатись через @userinfobot)
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('uk-UA', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+/* ============================================================
+   BURGER MENU
+   ============================================================ */
+const burger = $('burger');
+const mobileMenu = $('mobileMenu');
+
+function toggleMenu(open){
+  const isOpen = open !== undefined ? open : !mobileMenu.classList.contains('open');
+  mobileMenu.classList.toggle('open', isOpen);
+  burger.classList.toggle('active', isOpen);
+  burger.setAttribute('aria-expanded', isOpen);
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+}
+
+burger.addEventListener('click', () => toggleMenu());
+
+mobileMenu.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => toggleMenu(false));
+});
+
+// Close on Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mobileMenu.classList.contains('open')) toggleMenu(false);
+});
+
+// Close on resize to desktop
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (window.innerWidth > 720 && mobileMenu.classList.contains('open')) toggleMenu(false);
+  }, 150);
+});
+
+/* ============================================================
+   AUTO NBU RATE
+   ============================================================ */
+async function fetchNbuRate(currency){
+  const status = $('rateStatus');
+  if (currency === 'UAH') {
+    status.className = 'rate-status';
+    status.textContent = '';
+    return;
+  }
+
+  status.className = 'rate-status loading';
+  status.innerHTML = '<span class="spin"></span> Завантаження курсу НБУ...';
+
+  try {
+    const url = 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json';
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    const item = data.find(d => d.cc === currency);
+    if (!item) throw new Error('Currency not found');
+
+    const rate = parseFloat(item.rate);
+    $('rate').value = rate.toFixed(2);
+    $('rate').disabled = true;
+
+    status.className = 'rate-status success';
+    status.textContent = '✓ Курс НБУ на ' + item.exchangedate + ': ' + rate.toFixed(2) + ' грн';
+    calculate();
+  } catch (err) {
+    console.warn('NBU rate fetch failed:', err);
+    status.className = 'rate-status error';
+    status.textContent = '⚠ Не вдалося завантажити курс. Введіть вручну.';
+    $('rate').disabled = false;
+  }
+}
+
+/* ============================================================
+   CALCULATOR
+   ============================================================ */
+function calculate(){
+  const goods = parseFloat($('goods').value) || 0;
+  const currency = $('currency').value;
+  const rate = parseFloat($('rate').value) || 1;
+  const delivery = parseFloat($('delivery').value) || 0;
+  const dutyRate = parseFloat($('dutyRate').value) || 0;
+  const excise = parseFloat($('excise').value) || 0;
+  const brokerFee = parseFloat($('brokerFee').value) || 0;
+
+  const goodsUah = currency === 'UAH' ? goods : goods * rate;
+  const customsValue = goodsUah + delivery;
+  const duty = customsValue * (dutyRate / 100);
+  const vat = (customsValue + duty + excise) * 0.20;
+  const total = customsValue + duty + excise + vat + brokerFee;
+
+  $('rGoods').textContent = fmt(goodsUah) + ' ₴';
+  $('rDelivery').textContent = fmt(delivery) + ' ₴';
+  $('rCustoms').textContent = fmt(customsValue) + ' ₴';
+  $('rDutyPct').textContent = dutyRate;
+  $('rDuty').textContent = fmt(duty) + ' ₴';
+  $('rExcise').textContent = fmt(excise) + ' ₴';
+  $('rVat').textContent = fmt(vat) + ' ₴';
+  $('rBroker').textContent = fmt(brokerFee) + ' ₴';
+  $('rTotal').textContent = fmt(total) + ' ₴';
+}
+
+['goods','rate','delivery','dutyRate','excise','brokerFee'].forEach(id => {
+  const el = $(id);
+  if (el) { el.addEventListener('input', calculate); el.addEventListener('change', calculate); }
+});
+
+$('currency').addEventListener('change', async () => {
+  const cur = $('currency').value;
+  if (cur === 'UAH') {
+    $('rate').value = 1;
+    $('rate').disabled = true;
+    $('rateStatus').className = 'rate-status';
+    $('rateStatus').textContent = '';
+  } else {
+    $('rate').disabled = true;
+    await fetchNbuRate(cur);
+  }
+  calculate();
+});
+
+$('resetBtn').addEventListener('click', async () => {
+  $('goods').value = 10000;
+  $('currency').value = 'USD';
+  $('delivery').value = 0;
+  $('dutyRate').value = 5;
+  $('excise').value = 0;
+  $('brokerFee').value = 3500;
+  await fetchNbuRate('USD');
+  calculate();
+});
+
+$('copyBtn').addEventListener('click', () => {
+  const text = [
+    'Розрахунок митних витрат — ФОП Костиленко',
+    '─────────────────────────────',
+    'Вартість товару: ' + $('rGoods').textContent,
+    'Доставка до кордону: ' + $('rDelivery').textContent,
+    'Митна вартість: ' + $('rCustoms').textContent,
+    'Мито (' + $('rDutyPct').textContent + '%): ' + $('rDuty').textContent,
+    'Акциз: ' + $('rExcise').textContent,
+    'ПДВ (20%): ' + $('rVat').textContent,
+    'Послуги брокера: ' + $('rBroker').textContent,
+    '─────────────────────────────',
+    'РАЗОМ ДО СПЛАТИ: ' + $('rTotal').textContent,
+    '',
+    '⚠️ Орієнтовний розрахунок. Точні суми залежать від коду УКТЗЕД.'
+  ].join('\n');
+
+  copyToClipboard(text);
+});
+
+/* ============================================================
+   SEND CALC RESULT TO TELEGRAM
+   ============================================================ */
+$('sendCalcBtn').addEventListener('click', async () => {
+  const btn = $('sendCalcBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Надсилаємо...';
+
+  const currency = $('currency').value;
+  const goods = parseFloat($('goods').value) || 0;
+  const rate = parseFloat($('rate').value) || 1;
+  const delivery = parseFloat($('delivery').value) || 0;
+  const dutyRate = parseFloat($('dutyRate').value) || 0;
+  const excise = parseFloat($('excise').value) || 0;
+  const brokerFee = parseFloat($('brokerFee').value) || 0;
+  const goodsUah = currency === 'UAH' ? goods : goods * rate;
+
+  const message = [
+    '📊 *Новий розрахунок з сайту*',
+    '',
+    '💰 Вартість товару: ' + fmt(goods) + ' ' + currency + ' = ' + fmt(goodsUah) + ' ₴',
+    '📦 Доставка: ' + fmt(delivery) + ' ₴',
+    '📋 Митна вартість: ' + $('rCustoms').textContent,
+    '🏷️ Мито (' + dutyRate + '%): ' + $('rDuty').textContent,
+    '🧾 Акциз: ' + $('rExcise').textContent,
+    '📈 ПДВ (20%): ' + $('rVat').textContent,
+    '🛃 Послуги брокера: ' + $('rBroker').textContent,
+    '',
+    '💵 *РАЗОМ: ' + $('rTotal').textContent + '*',
+    '',
+    '👤 *Клієнт* (заповніть у формі зворотного зв\\'язку)'
+  ].join('\n');
+
+  const ok = await sendTelegram(message);
+  btn.disabled = false;
+  btn.textContent = '📨 Надіслати розрахунок';
+
+  if (ok) {
+    showToast('✓ Розрахунок надіслано брокеру');
+    // Scroll to form so client can leave contact details
+    setTimeout(() => {
+      $('contact').scrollIntoView({ behavior: 'smooth' });
+      const nameInput = document.querySelector('#contactForm input[name="name"]');
+      if (nameInput) setTimeout(() => nameInput.focus(), 600);
+    }, 400);
+  } else {
+    showToast('Не вдалося надіслати. Спробуйте ще раз.', true);
+  }
+});
+
+/* ============================================================
+   TELEGRAM SEND HELPER
+   ============================================================ */
+async function sendTelegram(text){
+  if (!TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN === 'YOUR_BOT_TOKEN_HERE') {
+    console.warn('Telegram bot token not configured. Message would be:', text);
+    showToast('⚠ Налаштуйте токен бота у коді', true);
+    return false;
+  }
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: text,
+        parse_mode: 'Markdown',
+        disable_web_page_preview: true
+      })
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      console.error('Telegram API error:', data);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('Telegram send failed:', err);
+    return false;
+  }
+}
+
+/* ============================================================
+   CLIPBOARD HELPER
+   ============================================================ */
+function copyToClipboard(text){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('✓ Результат скопійовано'))
+      .catch(() => showToast('Не вдалося скопіювати', true));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('✓ Результат скопійовано'); }
+    catch(e) { showToast('Не вдалося скопіювати', true); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(msg, isError = false){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', isError);
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ============================================================
+   CONTACT FORM + TELEGRAM
+   ============================================================ */
+const form = $('contactForm');
+
+function validateField(field){
+  const val = (field.value || '').trim();
+  let valid = true;
+
+  if (field.hasAttribute('required')){
+    if (field.type === 'checkbox') valid = field.checked;
+    else if (val.length === 0) valid = false;
+  }
+  if (valid && field.type === 'email' && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) valid = false;
+  if (valid && field.type === 'tel' && val && !/^[+0-9\s\-()]{10,20}$/.test(val)) valid = false;
+  if (valid && field.hasAttribute('minlength') && val.length > 0 && val.length < parseInt(field.getAttribute('minlength'))) valid = false;
+
+  field.classList.toggle('invalid', !valid);
+  return valid;
+}
+
+form.querySelectorAll('input, textarea').forEach(field => {
+  field.addEventListener('blur', () => { if (field.value || field.required) validateField(field); });
+  field.addEventListener('input', () => { if (field.classList.contains('invalid')) validateField(field); });
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fields = form.querySelectorAll('input, textarea');
+  let allValid = true;
+  fields.forEach(f => { if (!validateField(f)) allValid = false; });
+
+  if (!allValid) {
+    showToast('Заповніть усі обов\\'язкові поля коректно', true);
+    const firstInvalid = form.querySelector('.invalid');
+    if (firstInvalid) firstInvalid.focus();
+    return;
+  }
+
+  const btn = $('submitBtn');
+  btn.disabled = true;
+  btn.querySelector('span').textContent = 'Надсилаємо...';
+
+  const fd = new FormData(form);
+  const message = [
+    '📬 *Нове повідомлення з сайту*',
+    '',
+    '👤 Ім\\'я: ' + (fd.get('name') || '—'),
+    '🏢 Компанія: ' + (fd.get('company') || '—'),
+    '📧 Email: ' + (fd.get('email') || '—'),
+    '📞 Телефон: ' + (fd.get('phone') || '—'),
+    '📌 Тема: ' + (fd.get('topic') || '—'),
+    '',
+    '💬 Повідомлення:',
+    (fd.get('message') || '—')
+  ].join('\n');
+
+  const ok = await sendTelegram(message);
+
+  btn.disabled = false;
+  btn.querySelector('span').textContent = 'Надіслати повідомлення';
+
+  if (ok) {
+    form.reset();
+    form.querySelectorAll('.invalid').forEach(f => f.classList.remove('invalid'));
+    showToast('✓ Дякуємо! Ваше повідомлення надіслано.');
+  } else {
+    showToast('Не вдалося надіслати. Перевірте налаштування бота.', true);
+  }
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(async function init(){
+  // Try to auto-load USD rate on page load
+  await fetchNbuRate($('currency').value);
+  calculate();
+})();
+</script>
 </body>
 </html>
-
